@@ -233,6 +233,7 @@ void load_file(char *filename, song *song, cursor *cur_cursor) {
     cur_cursor->playing = 0;
     cur_cursor->play_row = 0;
     cur_cursor->do_record = false; // jam
+    cur_cursor->update_y_scroll = false;
 }
 
 void save_file(char *filename, song *song) {

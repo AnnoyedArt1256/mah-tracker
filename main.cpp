@@ -298,6 +298,11 @@ void ShowExampleAppDockSpace(bool* p_open) {
             ImGui::EndMenu();
         }
 
+        if (ImGui::BeginMenu("edit")) {
+            pat_shortcut_menu(&c_song,&cur_cursor,&undo_total);
+            ImGui::EndMenu();
+        }
+
         ImGui::MenuItem("settings", NULL, (bool *)&visible_windows.settings);
 
         if (ImGui::BeginMenu("windows")) {
@@ -565,6 +570,7 @@ int main(int argc, char *argv[]) {
     cur_cursor.alert_str = "";
     cur_cursor.dragging = false;
     cur_cursor.already_dragged = false;
+    cur_cursor.update_y_scroll = false;
     for (int ch = 0; ch < MAX_SID_CHANNELS; ch++) {
         cur_cursor.is_muted[ch] = false;
     }
@@ -767,6 +773,7 @@ int main(int argc, char *argv[]) {
                     cur_cursor.loop = false;
                     cur_cursor.do_record = false; // jam
                     cur_cursor.do_follow = true; // enable follow-play
+                    cur_cursor.update_y_scroll = false;
 
                     cur_cursor.latch = 0;
                     c_song.chip_mode = cur_cursor.chip_mode;
