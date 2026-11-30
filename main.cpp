@@ -641,6 +641,8 @@ int main(int argc, char *argv[]) {
         done = true;
     }
 
+    bool do_reset_layout = false;
+
 #ifdef __EMSCRIPTEN__
     // For an Emscripten build we are disabling file-system access, so let's not attempt to do a fopen() of the imgui.ini file.
     // You may manually call LoadIniSettingsFromMemory() to load settings from your own storage.
@@ -671,6 +673,11 @@ int main(int argc, char *argv[]) {
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplSDL2_NewFrame();
         ImGui::NewFrame();
+
+        if (do_reset_layout) {
+            reset_layout();
+            do_reset_layout = false;
+        }
 
         if (!io.WantTextInput && !(cur_cursor.new_file_popup || cur_cursor.new_file_init)) {
             if (ImGui::IsKeyPressed(ImGuiKey_Enter)) {
@@ -817,6 +824,10 @@ int main(int argc, char *argv[]) {
             ImGui::Separator();
             if (ImGui::MenuItem("Save Settings Manually")) save_settings();
             if (ImGui::MenuItem("Load Settings Manually")) load_settings();
+            ImGui::Separator();
+            if (ImGui::Button("Reset Layout")) {
+                do_reset_layout = true;
+            }
             ImGui::Separator();
             ImGui::End();
         }

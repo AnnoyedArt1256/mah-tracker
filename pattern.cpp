@@ -946,6 +946,14 @@ void render_pat(song *song, cursor *cur_cursor, std::vector<undo_chunk> *undo_ch
 
     // channel mute headers (click to toggle mute)
     ImGui::TableNextRow(ImGuiTableRowFlags_Headers, char_size_xy.y);
+
+    bool button_header_hovered = false;
+    float cell_pad_y = ImGui::GetStyle().CellPadding.y;
+    float header_top = ImGui::GetCursorScreenPos().y - cell_pad_y;
+
+    static ImGuiID queue_click_ch = 0;
+    static double queue_click_tick = 0;
+
     ImGui::TableNextColumn();
     ImGui::TableNextColumn();
     for (int ch = 0; ch < SONG_CH_COUNT(song); ch++) {
@@ -960,14 +968,28 @@ void render_pat(song *song, cursor *cur_cursor, std::vector<undo_chunk> *undo_ch
             ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4{0.67f, 0.67f, 0.67f, 1.0f});
         }
         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.0f, 0.0f));
-        if (ImGui::Button(label, ImVec2(-FLT_MIN, char_size_xy.y))) {
-            cur_cursor->is_muted[ch] = !muted;
-            set_channel_mute(ch, cur_cursor->is_muted[ch]);
+
+        ImGui::Button(label, ImVec2(-FLT_MIN, char_size_xy.y));
+
+        bool flip_mute = ImGui::IsItemClicked(ImGuiMouseButton_Right);
+
+        if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
+            double tick_delay = ImGui::GetTime() - queue_click_tick;
+            if (queue_click_ch == ch && tick_delay > 0.0f && tick_delay < 0.3f) {
+                flip_mute = true;
+                queue_click_tick -= 0.3f - tick_delay;
+            } else {
+                queue_click_ch = ch;
+                queue_click_tick = ImGui::GetTime();
+                cur_cursor->is_muted[ch] = !muted;
+                set_channel_mute(ch, cur_cursor->is_muted[ch]);
+            }
         }
-        if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) {
+    
+        if (flip_mute) {
             bool any_muted = false;
             for (int i = 0; i < SONG_CH_COUNT(song); i++) {
-                if (cur_cursor->is_muted[i]) {
+                if (cur_cursor->is_muted[i] && i != ch) {
                     any_muted = true;
                     break;
                 }
@@ -989,6 +1011,7 @@ void render_pat(song *song, cursor *cur_cursor, std::vector<undo_chunk> *undo_ch
                 }
             }
         }
+
         ImGui::PopStyleVar();
         if (muted) {
             ImGui::PopStyleColor(3);
@@ -996,7 +1019,14 @@ void render_pat(song *song, cursor *cur_cursor, std::vector<undo_chunk> *undo_ch
         ImGui::PopID();
         ImGui::TableNextColumn();
     }
+
     ImGui::TableNextRow();
+    float header_bottom = ImGui::GetCursorScreenPos().y - cell_pad_y;
+
+    const float mouse_y = ImGui::GetMousePos().y;
+    if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) && mouse_y >= header_top && mouse_y < header_bottom) {
+        button_header_hovered = true;
+    }
 
     // get the amount of dummy rows
     int dummy_row_cnt = (int)(ImGui::GetWindowSize().y/(2.0*char_size_xy.y));
@@ -1281,7 +1311,7 @@ void render_pat(song *song, cursor *cur_cursor, std::vector<undo_chunk> *undo_ch
     float max_window_y = cur_viewport->WorkPos.y + cur_viewport->WorkSize.y - (char_size_xy.y * 14.25f / 2.0f);
     ImGui::SetNextWindowPos(ImVec2(ImGui::GetMousePos().x, std::min(ImGui::GetMousePos().y, max_window_y)), ImGuiCond_Appearing, ImVec2(0.0f, 0.5f));
 
-    if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) && ImGui::IsMouseReleased(ImGuiMouseButton_Right)) {
+    if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) && ImGui::IsMouseReleased(ImGuiMouseButton_Right) && !button_header_hovered) {
         ImGui::OpenPopup("pattern_shortcuts");
     }
 
