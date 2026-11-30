@@ -1279,7 +1279,7 @@ void render_pat(song *song, cursor *cur_cursor, std::vector<undo_chunk> *undo_ch
 
     ImGuiViewport* cur_viewport = ImGui::GetMainViewport();
     float max_window_y = cur_viewport->WorkPos.y + cur_viewport->WorkSize.y - (char_size_xy.y * 14.25f / 2.0f);
-    ImGui::SetNextWindowPos((ImVec2){ImGui::GetMousePos().x, std::min(ImGui::GetMousePos().y, max_window_y)}, ImGuiCond_Appearing, ImVec2(0.0f, 0.5f));
+    ImGui::SetNextWindowPos(ImVec2(ImGui::GetMousePos().x, std::min(ImGui::GetMousePos().y, max_window_y)), ImGuiCond_Appearing, ImVec2(0.0f, 0.5f));
 
     if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) && ImGui::IsMouseReleased(ImGuiMouseButton_Right)) {
         ImGui::OpenPopup("pattern_shortcuts");
