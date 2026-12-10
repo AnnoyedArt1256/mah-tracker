@@ -65,7 +65,6 @@ const int transpose_binds_default[TRANSPOSE_ACTION_COUNT] = {
     ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_F3, // values -16
     ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_F4, // values +16
 };
-int transpose_binds[TRANSPOSE_ACTION_COUNT];
 const char* transpose_bind_names[TRANSPOSE_ACTION_COUNT] = {
     "Transpose -1 semitone",
     "Transpose +1 semitone",
@@ -108,7 +107,7 @@ static void render_transpose_bind_settings() {
                 ImGuiKey key = (ImGuiKey)k;
                 if (ImGui::IsLRModKey(key)) continue; // wait for a non-modifier key
                 if (ImGui::IsKeyPressed(key, false)) {
-                    transpose_binds[listening_bind] = key | io.KeyMods;
+                    visible_windows.transpose_binds[listening_bind] = key | io.KeyMods;
                     listening_bind = -1;
                     break;
                 }
@@ -122,35 +121,35 @@ static void render_transpose_bind_settings() {
         ImGui::PushID(i);
         std::string label = (listening_bind == i)
             ? std::string("Press a key... (Esc to cancel)")
-            : std::string(ImGui::GetKeyChordName(transpose_binds[i]));
+            : std::string(ImGui::GetKeyChordName(visible_windows.transpose_binds[i]));
         label += "###bind"; // keep the ID stable while the label changes
         if (ImGui::Button(label.c_str(), ImVec2(220.0f*io.FontGlobalScale, 0.0f))) {
             listening_bind = (listening_bind == i) ? -1 : i;
         }
         ImGui::SameLine();
         if (ImGui::Button("Reset")) {
-            transpose_binds[i] = transpose_binds_default[i];
+            visible_windows.transpose_binds[i] = transpose_binds_default[i];
             if (listening_bind == i) listening_bind = -1;
         }
         ImGui::SameLine();
         ImGui::TextUnformatted(transpose_bind_names[i]);
 
         // warnings
-        bool conflict = is_reserved_chord(transpose_binds[i]);
+        bool conflict = is_reserved_chord(visible_windows.transpose_binds[i]);
         for (int j = 0; j < TRANSPOSE_ACTION_COUNT; j++) {
-            if (j != i && transpose_binds[j] == transpose_binds[i]) conflict = true;
+            if (j != i && visible_windows.transpose_binds[j] == visible_windows.transpose_binds[i]) conflict = true;
         }
         if (conflict) {
             ImGui::SameLine();
             ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.4f, 1.0f), "(conflict)");
-        } else if ((transpose_binds[i] & ImGuiMod_Mask_) == 0) {
+        } else if ((visible_windows.transpose_binds[i] & ImGuiMod_Mask_) == 0) {
             ImGui::SameLine();
             ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.3f, 1.0f), "(no modifier: may also enter notes)");
         }
         ImGui::PopID();
     }
     if (ImGui::Button("Reset All")) {
-        for (int i = 0; i < TRANSPOSE_ACTION_COUNT; i++) transpose_binds[i] = transpose_binds_default[i];
+        for (int i = 0; i < TRANSPOSE_ACTION_COUNT; i++) visible_windows.transpose_binds[i] = transpose_binds_default[i];
         listening_bind = -1;
     }
     ImGui::Unindent();
@@ -446,10 +445,6 @@ void save_settings() {
     for (int i = 0; i < sizeof(visible_windows); i++) {
         f << (int)(((uint8_t*)&visible_windows)[i]) << "\n";
     }
-    // transpose shortcuts (one ImGuiKeyChord per line)
-    for (int i = 0; i < TRANSPOSE_ACTION_COUNT; i++) {
-        f << transpose_binds[i] << "\n";
-    }
 }
 
 // load settings
@@ -466,11 +461,9 @@ void load_settings() {
     // transpose shortcuts: missing lines (older config files) keep the defaults,
     // invalid values are ignored
     for (int i = 0; i < TRANSPOSE_ACTION_COUNT; i++) {
-        if (!getline(f,value) || value.empty()) break;
-        try {
-            int chord = std::stoi(value);
-            if (is_valid_transpose_bind(chord)) transpose_binds[i] = chord;
-        } catch (...) {}
+        int chord = visible_windows.transpose_binds[i];
+        if (is_valid_transpose_bind(chord)) visible_windows.transpose_binds[i] = chord;
+        else visible_windows.transpose_binds[i] = transpose_binds_default[i];
     }
 }
 
@@ -569,8 +562,8 @@ int main(int argc, char *argv[]) {
     visible_windows.decimal_rows = true;
     visible_windows.effects_list = true;
     visible_windows.use_flats = false;
+    for (int i = 0; i < TRANSPOSE_ACTION_COUNT; i++) visible_windows.transpose_binds[i] = transpose_binds_default[i];
     visible_windows.wrap_to_next_pat = true;
-    for (int i = 0; i < TRANSPOSE_ACTION_COUNT; i++) transpose_binds[i] = transpose_binds_default[i];
 
     // Setup SDL
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER | SDL_INIT_GAMECONTROLLER) != 0)

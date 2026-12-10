@@ -176,6 +176,21 @@ extern void render_eff_list(bool *enable);
 
 extern void set_channel_mute(int ch, bool muted);
 
+enum transpose_action {
+    TRANSPOSE_SEMI_UP,      // notes +1 semitone
+    TRANSPOSE_SEMI_DOWN,    // notes -1 semitone
+    TRANSPOSE_OCT_UP,       // notes +12 semitones
+    TRANSPOSE_OCT_DOWN,     // notes -12 semitones
+    TRANSPOSE_VAL_UP,       // instr/eff. arg values +1
+    TRANSPOSE_VAL_DOWN,     // instr/eff. arg values -1
+    TRANSPOSE_VAL_UP_16,    // instr/eff. arg values +16
+    TRANSPOSE_VAL_DOWN_16,  // instr/eff. arg values -16
+    TRANSPOSE_ACTION_COUNT
+};
+
+extern const int transpose_binds_default[TRANSPOSE_ACTION_COUNT];   // main.cpp
+extern const char* transpose_bind_names[TRANSPOSE_ACTION_COUNT];    // main.cpp
+
 // Global settings for the editor itself
 struct window_bool {
     float audio_volume;
@@ -191,24 +206,9 @@ struct window_bool {
     bool effects_list;
     bool use_flats;
     bool wrap_to_next_pat;
+    int transpose_binds[TRANSPOSE_ACTION_COUNT];
 };
 
 extern window_bool visible_windows;
-
-enum transpose_action {
-    TRANSPOSE_SEMI_UP,      // notes +1 semitone
-    TRANSPOSE_SEMI_DOWN,    // notes -1 semitone
-    TRANSPOSE_OCT_UP,       // notes +12 semitones
-    TRANSPOSE_OCT_DOWN,     // notes -12 semitones
-    TRANSPOSE_VAL_UP,       // instr/eff. arg values +1
-    TRANSPOSE_VAL_DOWN,     // instr/eff. arg values -1
-    TRANSPOSE_VAL_UP_16,    // instr/eff. arg values +16
-    TRANSPOSE_VAL_DOWN_16,  // instr/eff. arg values -16
-    TRANSPOSE_ACTION_COUNT
-};
-
-extern int transpose_binds[TRANSPOSE_ACTION_COUNT];                 // main.cpp
-extern const int transpose_binds_default[TRANSPOSE_ACTION_COUNT];   // main.cpp
-extern const char* transpose_bind_names[TRANSPOSE_ACTION_COUNT];    // main.cpp
 
 extern const char* get_note_name(int semitone);

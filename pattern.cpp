@@ -541,7 +541,7 @@ void do_pat_keyboard(song *song, cursor *cur_cursor, std::vector<undo_chunk> *un
         { +16, true  }, // TRANSPOSE_VAL_UP_16
     };
     for (int i = 0; i < TRANSPOSE_ACTION_COUNT; i++) {
-        if (ImGui::IsKeyChordPressed(transpose_binds[i], ImGuiInputFlags_Repeat)) {
+        if (ImGui::IsKeyChordPressed(visible_windows.transpose_binds[i], ImGuiInputFlags_Repeat)) {
             if (transpose_actions[i].values) {
                 transpose_pat_values(song, cur_cursor, transpose_actions[i].delta);
             } else {
