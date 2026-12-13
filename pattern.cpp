@@ -470,6 +470,8 @@ void do_pat_keyboard(song *song, cursor *cur_cursor, std::vector<undo_chunk> *un
 	bool mod_pressed = ctrl_pressed || super_pressed; // Ctrl on Win/Linux, Cmd or Ctrl on macOS
     bool shift_pressed = ImGui::IsKeyDown(ImGuiKey_LeftShift) || ImGui::IsKeyDown(ImGuiKey_RightShift);
 
+    bool cut_shortcut_pressed = false;
+
     // Copy-paste functions
     if (ctrl_pressed) {
         if (ImGui::IsKeyPressed(ImGuiKey_A)) {
@@ -483,11 +485,16 @@ void do_pat_keyboard(song *song, cursor *cur_cursor, std::vector<undo_chunk> *un
             paste_pat(song, cur_cursor, shift_pressed);
             register_undo(song, cur_cursor, undo_chunks, &cur_undo); // add to undo buffer
             ImGui::SetScrollY(cur_cursor->row*char_size_xy.y);
-        } else if (ImGui::IsKeyPressed(ImGuiKey_X) && cur_cursor->already_dragged) {
-            // cut (ctrl+x)
-            copy_pat(song, cur_cursor);
-            clear_pat_selection(song, cur_cursor);
-            register_undo(song, cur_cursor, undo_chunks, &cur_undo); // add to undo buffer
+        } else if (ImGui::IsKeyPressed(ImGuiKey_X)) {
+            if (cur_cursor->already_dragged) {
+                // cut (ctrl+x)
+                copy_pat(song, cur_cursor);
+                clear_pat_selection(song, cur_cursor);
+                register_undo(song, cur_cursor, undo_chunks, &cur_undo); // add to undo buffer
+            } else {
+                copy_pat(song, cur_cursor);
+                cut_shortcut_pressed = true;
+            }
         } else if (ImGui::IsKeyPressed(ImGuiKey_Z)) {
             // undo (ctrl+z)
             if (cur_cursor->undo_pos != 0) {
@@ -670,10 +677,10 @@ void do_pat_keyboard(song *song, cursor *cur_cursor, std::vector<undo_chunk> *un
                 ImGui::SetScrollY(cur_cursor->row*char_size_xy.y);
             }   
         }
-        if (delete_pressed && !cur_cursor->already_dragged) {
+        if ((delete_pressed || cut_shortcut_pressed) && !cur_cursor->already_dragged) {
             cur_pattern_rows[cur_cursor->row].note = 
                 NOTE_EMPTY;
-            cur_pattern_rows[cur_cursor->row].instr = 0;
+            if (!cut_shortcut_pressed) cur_pattern_rows[cur_cursor->row].instr = 0;
             register_undo(song, cur_cursor, undo_chunks, &cur_undo); // add to undo buffer
             cur_cursor->latch = 0;
             //cur_cursor->row = (cur_cursor->row+1)%64;
@@ -698,7 +705,7 @@ void do_pat_keyboard(song *song, cursor *cur_cursor, std::vector<undo_chunk> *un
                 register_undo(song, cur_cursor, undo_chunks, &cur_undo); // add to undo buffer
             }
         }
-        if (delete_pressed && !cur_cursor->already_dragged) {
+        if ((delete_pressed || cut_shortcut_pressed) && !cur_cursor->already_dragged) {
             cur_pattern_rows[cur_cursor->row].instr = 0;
             register_undo(song, cur_cursor, undo_chunks, &cur_undo); // add to undo buffer
             cur_cursor->latch = 0;
@@ -722,7 +729,7 @@ void do_pat_keyboard(song *song, cursor *cur_cursor, std::vector<undo_chunk> *un
                 ImGui::SetScrollY(cur_cursor->row*char_size_xy.y);
             }
         }
-        if (delete_pressed && !cur_cursor->already_dragged) {
+        if ((delete_pressed || cut_shortcut_pressed) && !cur_cursor->already_dragged) {
             cur_pattern_rows[cur_cursor->row].eff_type = 0;
             register_undo(song, cur_cursor, undo_chunks, &cur_undo); // add to undo buffer
             cur_cursor->latch = 0;
@@ -748,7 +755,7 @@ void do_pat_keyboard(song *song, cursor *cur_cursor, std::vector<undo_chunk> *un
                 }
             }
         }
-        if (delete_pressed && !cur_cursor->already_dragged) {
+        if ((delete_pressed || cut_shortcut_pressed) && !cur_cursor->already_dragged) {
             cur_pattern_rows[cur_cursor->row].eff_arg = 0;
             cur_cursor->latch = 0;
             register_undo(song, cur_cursor, undo_chunks, &cur_undo); // add to undo buffer
