@@ -86,7 +86,24 @@ int get_select_width(enum channel_mode ch_select) {
 
 void copy_pat(song *song, cursor *cur_cursor) {
     // skip if the cursor has not already dragged an area at the moment
-    if (!cur_cursor->already_dragged) return;
+    if (!cur_cursor->already_dragged) {
+        int row_len = 1;
+        int row_start = cur_cursor->row;
+        enum channel_mode ch_select = cur_cursor->selection;
+        int col_start = cur_cursor->ch*4+((int)ch_select);
+        int col_len = 1;
+        cur_cursor->pattern_copy_buffer.row_len = row_len;
+        cur_cursor->pattern_copy_buffer.col_start = col_start;
+        cur_cursor->pattern_copy_buffer.col_len = col_len;
+
+        for (int ch = 0; ch < SONG_CH_COUNT(song); ch++) {
+            memcpy(cur_cursor->pattern_copy_buffer.ch_rows[ch].rows,
+                &song->pattern[ch][song->order_table[ch][cur_cursor->order]].rows[row_start],
+                sizeof(pat_row)*row_len);
+        }
+
+        return;
+    }
 
     // get the row and column areas (and swap coords if necessary)
     int row_start = cur_cursor->drag_y_start;
