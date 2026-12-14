@@ -143,8 +143,9 @@ void render_instr(song *song, cursor *cur_cursor, bool *enable) {
 
             if (song->instr[cur_cursor->instr].wav_len != 0) {
                 if (ImGui::BeginTable("insedit_arp",song->instr[cur_cursor->instr].wav_len,ImGuiTableFlags_ScrollX|ImGuiTableFlags_NoPadInnerX)) {    
+                    ImVec2 slider_res = ImVec2(32.0f*io.FontGlobalScale,160.0f*io.FontGlobalScale);
+
                     for (int ch = 0; ch < song->instr[cur_cursor->instr].wav_len; ch++) {
-                        ImVec2 slider_res = ImVec2(24.0f*io.FontGlobalScale,160.0f*io.FontGlobalScale);
                         char ch_id[16];
                         snprintf(ch_id,16,"arp%d",ch);
                         ImGui::TableSetupColumn(ch_id,ImGuiTableColumnFlags_WidthFixed,slider_res.x+4*io.FontGlobalScale);
@@ -158,8 +159,7 @@ void render_instr(song *song, cursor *cur_cursor, bool *enable) {
                         if (is_abs) arp_val = song->instr[cur_cursor->instr].arp[col]&127;
                         else arp_val = (song->instr[cur_cursor->instr].arp[col]&127)-48;
                         ImGui::PushID(col+512);
-                        ImVec2 slider_res = ImVec2(24.0f*io.FontGlobalScale,160.0f*io.FontGlobalScale);
-                        ImVec2 slider_drag_res = ImVec2(18.0f*io.FontGlobalScale,8.0f*io.FontGlobalScale);
+                        ImVec2 slider_drag_res = ImVec2(24.0f*io.FontGlobalScale,8.0f*io.FontGlobalScale);
 
                         if (is_abs) {
                             ImGui::Text("%s%d",get_note_name(arp_val%12),(arp_val-(arp_val%12))/12);
@@ -322,8 +322,9 @@ void render_instr(song *song, cursor *cur_cursor, bool *enable) {
 
             if (song->instr[cur_cursor->instr].filter_len != 0) {
                 if (ImGui::BeginTable("insedit_filter",song->instr[cur_cursor->instr].filter_len,ImGuiTableFlags_ScrollX|ImGuiTableFlags_NoPadInnerX)) {
+                    ImVec2 slider_res = ImVec2(32.0f*io.FontGlobalScale,160.0f*io.FontGlobalScale);
+
                     for (int ch = 0; ch < song->instr[cur_cursor->instr].filter_len; ch++) {
-                        ImVec2 slider_res = ImVec2(24.0f*io.FontGlobalScale,160.0f*io.FontGlobalScale);
                         char ch_id[16];
                         snprintf(ch_id,16,"filt%d",ch);
                         ImGui::TableSetupColumn(ch_id,ImGuiTableColumnFlags_WidthFixed,slider_res.x+4*io.FontGlobalScale);
@@ -338,8 +339,7 @@ void render_instr(song *song, cursor *cur_cursor, bool *enable) {
                             filt_val = (int8_t)filt_val;
 
                         ImGui::PushID(col+512);
-                        ImVec2 slider_res = ImVec2(24.0f*io.FontGlobalScale,160.0f*io.FontGlobalScale);
-                        ImVec2 slider_drag_res = ImVec2(18.0f*io.FontGlobalScale,8.0f*io.FontGlobalScale);
+                        ImVec2 slider_drag_res = ImVec2(24.0f*io.FontGlobalScale,8.0f*io.FontGlobalScale);
 
                         ImGui::SetNextItemWidth(slider_res.x);
                         ImGui::InputInt("##filt_val",&filt_val,0,0);
