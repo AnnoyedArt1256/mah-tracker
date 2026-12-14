@@ -1006,6 +1006,10 @@ void render_pat(song *song, cursor *cur_cursor, std::vector<undo_chunk> *undo_ch
 
         ImGui::Button(label, ImVec2(-FLT_MIN, char_size_xy.y));
 
+        if (ImGui::IsItemHovered()) {
+            button_header_hovered = true;
+        }
+     
         bool flip_mute = ImGui::IsItemClicked(ImGuiMouseButton_Right);
 
         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
@@ -1057,11 +1061,6 @@ void render_pat(song *song, cursor *cur_cursor, std::vector<undo_chunk> *undo_ch
 
     ImGui::TableNextRow();
     float header_bottom = ImGui::GetCursorScreenPos().y - cell_pad_y;
-
-    const float mouse_y = ImGui::GetMousePos().y;
-    if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) && mouse_y >= header_top && mouse_y < header_bottom) {
-        button_header_hovered = true;
-    }
 
     // get the amount of dummy rows
     int dummy_row_cnt = (int)(ImGui::GetWindowSize().y/(2.0*char_size_xy.y));
