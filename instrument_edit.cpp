@@ -26,6 +26,13 @@ along with this program; if not, see
 #define rightClickable if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) ImGui::SetKeyboardFocusHere(-1);
 #define CLAMP(x,y,z) ((x)>(z)?(z):((x)<(y)?(y):(x)))
 
+// Macros for making RGB colors more yellow (for the arp/wave and filter macro renderers)
+#define MAH_MACRO_COLOR_SWITCH(r, g, b, col_select) col_select?(IM_COL32(r+(255-r)*0.4, g+(255-g)*0.4, b/2, 0xff)):(IM_COL32(r,g,b,0xff))
+
+// Same thing but for colors represented with an ImVec4 struct
+#define IMVEC4_AVG_COL(col) (((col).x+(col).y+(col).z)/2.0f)
+#define MAH_MACRO_ALT_COLOR_VEC4(col) (ImVec4((col).x+(IMVEC4_AVG_COL(col)-(col).x)*0.4f, (col).y+(IMVEC4_AVG_COL(col)-(col).y)*0.4f, (col).z*IMVEC4_AVG_COL(col)/2.0f, (col).w))
+
 // Waveform names
 const char* wave_names[8] = {
     "Noise", "Pulse", "Saw", "Triangle",
@@ -154,6 +161,15 @@ void render_instr(song *song, cursor *cur_cursor, bool *enable) {
 
                     ImDrawList* draw_list = ImGui::GetWindowDrawList();
                     for (int col = 0; col < song->instr[cur_cursor->instr].wav_len; col++) {
+                        bool col_is_from_loop = is_loop && (col >= song->instr[cur_cursor->instr].wav_loop);
+                        if (col_is_from_loop) {
+                            const ImGuiStyle& style = ImGui::GetStyle();
+                            ImGui::PushStyleColor(ImGuiCol_FrameBg, MAH_MACRO_ALT_COLOR_VEC4(style.Colors[ImGuiCol_FrameBg]));
+                            ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, MAH_MACRO_ALT_COLOR_VEC4(style.Colors[ImGuiCol_FrameBgHovered]));
+                            ImGui::PushStyleColor(ImGuiCol_FrameBgActive, MAH_MACRO_ALT_COLOR_VEC4(style.Colors[ImGuiCol_FrameBgActive]));
+                            ImGui::PushStyleColor(ImGuiCol_CheckMark, MAH_MACRO_ALT_COLOR_VEC4(style.Colors[ImGuiCol_CheckMark]));
+                        }
+
                         bool is_abs = song->instr[cur_cursor->instr].arp[col]&0x80;
                         int arp_val;
                         if (is_abs) arp_val = song->instr[cur_cursor->instr].arp[col]&127;
@@ -206,9 +222,9 @@ void render_instr(song *song, cursor *cur_cursor, bool *enable) {
 
                         draw_list->AddRectFilled(ImGui::GetCursorScreenPos(),
                                                 ImGui::GetCursorScreenPos()+slider_res,
-                                                IM_COL32(0x28,0x4c,0x7c,0xff));
+                                                MAH_MACRO_COLOR_SWITCH(0x28,0x4c,0x7c,col_is_from_loop));
                         draw_list->AddRectFilled(slider_a,slider_b,
-                                                IM_COL32(0x78,0xac,0xcc,0xff));
+                                                MAH_MACRO_COLOR_SWITCH(0x78,0xac,0xcc,col_is_from_loop));
 
                         // draw rel/abs checkbox
                         ImGui::SetCursorPosY(slider_res.y+io.FontGlobalScale*32.0);
@@ -227,12 +243,12 @@ void render_instr(song *song, cursor *cur_cursor, bool *enable) {
                                                             ImGui::GetCursorScreenPos().y+slider_res.x));
 
                             draw_list->AddRectFilled(boundary.Min, boundary.Max, // radio button base
-                                                    IM_COL32(0x28,0x4c,0x7c,0xff));
+                                                    MAH_MACRO_COLOR_SWITCH(0x28,0x4c,0x7c,col_is_from_loop));
 
                             if ((wav_val>>b)&1) { // radio button selection
                                 draw_list->AddRectFilled(boundary.Min+ImVec2(io.FontGlobalScale*4.0,io.FontGlobalScale*4.0),
                                                         boundary.Max-ImVec2(io.FontGlobalScale*4.0,io.FontGlobalScale*4.0),
-                                                        IM_COL32(0x78,0xac,0xcc,0xff));
+                                                        MAH_MACRO_COLOR_SWITCH(0x78,0xac,0xcc,col_is_from_loop));
                             }
 
                             if (col == 0) {
@@ -258,6 +274,10 @@ void render_instr(song *song, cursor *cur_cursor, bool *enable) {
                             row++;
                         }
                         song->instr[cur_cursor->instr].wav[col] = wav_val;
+
+                        if (col_is_from_loop) {
+                            ImGui::PopStyleColor(4);
+                        }
 
                         ImGui::PopID();
                         ImGui::TableNextColumn();
@@ -333,6 +353,15 @@ void render_instr(song *song, cursor *cur_cursor, bool *enable) {
 
                     ImDrawList* draw_list = ImGui::GetWindowDrawList();
                     for (int col = 0; col < song->instr[cur_cursor->instr].filter_len; col++) {
+                        bool col_is_from_loop = is_loop && (col >= song->instr[cur_cursor->instr].filter_loop);
+                        if (col_is_from_loop) {
+                            const ImGuiStyle& style = ImGui::GetStyle();
+                            ImGui::PushStyleColor(ImGuiCol_FrameBg, MAH_MACRO_ALT_COLOR_VEC4(style.Colors[ImGuiCol_FrameBg]));
+                            ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, MAH_MACRO_ALT_COLOR_VEC4(style.Colors[ImGuiCol_FrameBgHovered]));
+                            ImGui::PushStyleColor(ImGuiCol_FrameBgActive, MAH_MACRO_ALT_COLOR_VEC4(style.Colors[ImGuiCol_FrameBgActive]));
+                            ImGui::PushStyleColor(ImGuiCol_CheckMark, MAH_MACRO_ALT_COLOR_VEC4(style.Colors[ImGuiCol_CheckMark]));
+                        }
+
                         int filt_val = song->instr[cur_cursor->instr].filter[col];
                         // get signed value if relative sweep mode is enabled
                         if (song->instr[cur_cursor->instr].filter_sweep_mode)
@@ -387,11 +416,11 @@ void render_instr(song *song, cursor *cur_cursor, bool *enable) {
 
                         draw_list->AddRectFilled(ImGui::GetCursorScreenPos(),
                                                 ImGui::GetCursorScreenPos()+slider_res,
-                                                IM_COL32(0x28,0x4c,0x7c,0xff));
+                                                MAH_MACRO_COLOR_SWITCH(0x28,0x4c,0x7c,col_is_from_loop));
                         if (filt_val) {
                             // HACK: make the filter slider NOT render at 0 cutoff
                             draw_list->AddRectFilled(slider_a,slider_b,
-                                                    IM_COL32(0x78,0xac,0xcc,0xff));
+                                                    MAH_MACRO_COLOR_SWITCH(0x78,0xac,0xcc,col_is_from_loop));
                         }
 
                         if (song->instr[cur_cursor->instr].filter_sweep_mode) {
@@ -410,11 +439,11 @@ void render_instr(song *song, cursor *cur_cursor, bool *enable) {
                                                             ImGui::GetCursorScreenPos().y+slider_res.x));
 
                             draw_list->AddRectFilled(boundary.Min, boundary.Max, // radio button base
-                                                    IM_COL32(0x28,0x4c,0x7c,0xff));
+                                                    MAH_MACRO_COLOR_SWITCH(0x28,0x4c,0x7c,col_is_from_loop));
                             if ((mode_val>>b)&1) { // radio button selection
                                 draw_list->AddRectFilled(boundary.Min+ImVec2(io.FontGlobalScale*4.0,io.FontGlobalScale*4.0),
                                                         boundary.Max-ImVec2(io.FontGlobalScale*4.0,io.FontGlobalScale*4.0),
-                                                        IM_COL32(0x78,0xac,0xcc,0xff));
+                                                        MAH_MACRO_COLOR_SWITCH(0x78,0xac,0xcc,col_is_from_loop));
                             }
 
                             if (col == 0) {
@@ -440,7 +469,11 @@ void render_instr(song *song, cursor *cur_cursor, bool *enable) {
                             row++;
                         }
                         song->instr[cur_cursor->instr].filter_mode[col] = mode_val;
-        
+
+                        if (col_is_from_loop) {
+                            ImGui::PopStyleColor(4);
+                        }
+
                         ImGui::PopID();
                         ImGui::TableNextColumn();
                     }
