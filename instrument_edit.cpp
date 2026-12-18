@@ -48,6 +48,17 @@ extern void play_note_live(song *song, uint8_t ch, uint8_t note, uint8_t instr);
 extern void note_off_live(uint8_t ch);
 extern ImGuiKey piano_keys[29];
 
+void TableTextCentered(const char* text) {
+    float avail_w = ImGui::GetContentRegionAvail().x;
+    float text_w = ImGui::CalcTextSize(text).x;
+
+    if (text_w < avail_w) {
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (avail_w-text_w)/2.0f);
+    }
+
+    ImGui::TextUnformatted(text);
+}
+
 // Render instrument editor
 void render_instr(song *song, cursor *cur_cursor, bool *enable) {
     static bool was_hovering = false;
@@ -175,6 +186,11 @@ void render_instr(song *song, cursor *cur_cursor, bool *enable) {
                         if (is_abs) arp_val = song->instr[cur_cursor->instr].arp[col]&127;
                         else arp_val = (song->instr[cur_cursor->instr].arp[col]&127)-48;
                         ImGui::PushID(col+512);
+
+                        char column_str[16];
+                        snprintf(column_str, 16, "%d", col);
+                        TableTextCentered(column_str);
+
                         ImVec2 slider_drag_res = ImVec2(24.0f*io.FontGlobalScale,8.0f*io.FontGlobalScale);
 
                         if (is_abs) {
@@ -185,8 +201,6 @@ void render_instr(song *song, cursor *cur_cursor, bool *enable) {
                         }
                         
                         // draw arp slider
-                        ImGui::SetCursorPosY(io.FontGlobalScale*24.0);
-
                         int v_min = is_abs?95:47;
                         int v_max = is_abs?0:-48;
 
@@ -227,13 +241,13 @@ void render_instr(song *song, cursor *cur_cursor, bool *enable) {
                                                 MAH_MACRO_COLOR_SWITCH(0x78,0xac,0xcc,col_is_from_loop));
 
                         // draw rel/abs checkbox
-                        ImGui::SetCursorPosY(slider_res.y+io.FontGlobalScale*32.0);
+                        ImGui::Dummy(ImVec2(0.0f,slider_res.y+io.FontGlobalScale*4.0f));
                         ImGui::Checkbox("##arp_mode",(bool *)&is_abs);
                         if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", is_abs?"Absolute":"Relative");
                         if (is_abs) song->instr[cur_cursor->instr].arp[col] = CLAMP(arp_val,0,95)|0x80;
                         else song->instr[cur_cursor->instr].arp[col] = CLAMP(arp_val,-48,47)+48;
 
-                        ImGui::SetCursorPosY(slider_res.y+io.FontGlobalScale*64.0);
+                        ImGui::Dummy(ImVec2(0.0f,io.FontGlobalScale*8.0f));
 
                         int wav_val = song->instr[cur_cursor->instr].wav[col];
                         int row = 0;
@@ -368,6 +382,11 @@ void render_instr(song *song, cursor *cur_cursor, bool *enable) {
                             filt_val = (int8_t)filt_val;
 
                         ImGui::PushID(col+512);
+
+                        char column_str[16];
+                        snprintf(column_str, 16, "%d", col);
+                        TableTextCentered(column_str);
+
                         ImVec2 slider_drag_res = ImVec2(24.0f*io.FontGlobalScale,8.0f*io.FontGlobalScale);
 
                         ImGui::SetNextItemWidth(slider_res.x);
@@ -430,7 +449,8 @@ void render_instr(song *song, cursor *cur_cursor, bool *enable) {
                         }
 
                         // draw the filter mode bitfields
-                        ImGui::SetCursorPosY(slider_res.y+io.FontGlobalScale*32.0);
+                        ImGui::Dummy(ImVec2(0.0f,slider_res.y+io.FontGlobalScale*8.0f));
+
                         int mode_val = song->instr[cur_cursor->instr].filter_mode[col];
                         int row = 0;
                         for (int b = 2+4; b >= 0+4; b--) {
