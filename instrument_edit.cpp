@@ -26,8 +26,8 @@ along with this program; if not, see
 #define rightClickable if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) ImGui::SetKeyboardFocusHere(-1);
 #define CLAMP(x,y,z) ((x)>(z)?(z):((x)<(y)?(y):(x)))
 
-// Macros for making RGB colors more yellow (for the arp/wave and filter macro renderers)
-#define MAH_MACRO_COLOR_SWITCH(r, g, b, col_select) col_select?(IM_COL32(r+(255-r)*0.4, g+(255-g)*0.4, b/2, 0xff)):(IM_COL32(r,g,b,0xff))
+// Macros for making RGB colors more yellow (for the arp/wave and filter macro renderers, also increase the contrast for the arp/filter colors)
+#define MAH_MACRO_COLOR_SWITCH(r, g, b, col_select) col_select?(IM_COL32(((r+(255-r)*0.4)-128)*1.5+128, ((g+(255-g)*0.4)-128)*1.5+128, ((b/2)-128)*1.5+128, 0xff)):(IM_COL32(r,g,b,0xff))
 
 // Same thing but for colors represented with an ImVec4 struct
 #define IMVEC4_AVG_COL(col) (((col).x+(col).y+(col).z)/2.0f)
