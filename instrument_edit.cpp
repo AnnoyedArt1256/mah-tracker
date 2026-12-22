@@ -194,7 +194,10 @@ void render_instr(song *song, cursor *cur_cursor, bool *enable) {
                         ImVec2 slider_drag_res = ImVec2(24.0f*io.FontGlobalScale,8.0f*io.FontGlobalScale);
 
                         if (is_abs) {
-                            ImGui::Text("%s%d",get_note_name(arp_val%12),(arp_val-(arp_val%12))/12);
+                            char note_name[8];
+                            snprintf(note_name, 8, "%s%d", get_note_name(arp_val%12), (arp_val-(arp_val%12))/12);
+                            ImGui::AlignTextToFramePadding();
+                            TableTextCentered(note_name);
                         } else {
                             ImGui::SetNextItemWidth(slider_res.x);
                             ImGui::InputInt("##arp_val",&arp_val,0,0);
